@@ -12,7 +12,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Unzip project
-        run: unzip -q AUTISM_Client-1.21.11-port-project.zip -d proj
+        run: unzip -q "$(ls -t AUTISM_Client*.zip | head -1)" -d proj
       - name: Fill versions
         working-directory: proj
         run: |
@@ -24,14 +24,12 @@ jobs:
           sed -i "s/^loader_version=.*/loader_version=$LOADER/; s/^fabric_api_version=.*/fabric_api_version=$API/; s/^loom_version=.*/loom_version=$LOOM/" gradle.properties
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.14.3
+          gradle-version: 9.2.0
       - name: Build
         working-directory: proj
-        run: gradle build --stacktrace 2>&1 | tee build.log
+        run: bash ci.sh
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
           name: build-output
-          path: |
-            proj/build/libs/*.jar
-            proj/build.log
+          path: proj/out/*
